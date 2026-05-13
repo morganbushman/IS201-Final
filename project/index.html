@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Me – Morgan Bushman</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet" />
+
+  <!-- External stylesheet (satisfies assignment requirement) -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Inline styles ensure colors/layout show everywhere, including locally -->
+  <style>
+    :root {
+      --sage:       rgb(178, 172, 136);
+      --gold:       rgb(253, 222, 108);
+      --white:      rgb(255, 255, 255);
+      --dark:       rgb(60,  55,  35);
+      --sage-dark:  rgb(130, 124, 90);
+      --sage-light: rgb(225, 220, 190);
+      --gold-dark:  rgb(200, 165, 40);
+      --shadow:     rgba(60, 55, 35, 0.15);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Lora', Georgia, serif;
+      background-color: rgb(225, 220, 190);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(253,222,108,.28) 0%, transparent 42%),
+        radial-gradient(circle at 88% 78%, rgba(178,172,136,.45) 0%, transparent 42%);
+      color: var(--dark);
+      line-height: 1.75;
+    }
+
+    /* --- Navbar --- */
+    .navbar {
+      background-color: rgb(60, 55, 35);
+      padding: 0 2.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 14px rgba(60,55,35,.2);
+    }
+    .navbar .logo {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.35rem;
+      color: rgb(253, 222, 108);
+      letter-spacing: .05em;
+      padding: 1rem 0;
+      text-decoration: none;
+    }
+    .navbar nav a {
+      color: rgb(225, 220, 190);
+      text-decoration: none;
+      margin-left: 1.8rem;
+      font-size: .88rem;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .navbar nav a:hover { color: rgb(253, 222, 108); }
+
+    /* --- Hero --- */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 4.5rem 2rem 3rem;
+    }
+    .hero-badge {
+      background-color: rgb(253, 222, 108);
+      color: rgb(60, 55, 35);
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      padding: .35rem 1.3rem;
+      border-radius: 50px;
+      margin-bottom: 1.5rem;
+    }
+    .hero-photo-frame {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      border: 5px solid rgb(253, 222, 108);
+      box-shadow: 0 0 0 5px rgb(178, 172, 136), 0 10px 34px rgba(60,55,35,.2);
+      overflow: hidden;
+      margin-bottom: 1.8rem;
+      background-color: rgb(178, 172, 136);
+    }
+    .hero-photo-frame img { width:100%; height:100%; object-fit:cover; object-position:top; }
+    .hero h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      color: rgb(60, 55, 35);
+      line-height: 1.1;
+      margin-bottom: .9rem;
+    }
+    .hero h1 span { color: rgb(200, 165, 40); }
+    .hero .subtitle {
+      font-size: 1.08rem;
+      color: rgb(130, 124, 90);
+      max-width: 530px;
+    }
+
+    /* --- Layout wrapper --- */
+    .section-wrapper { max-width: 940px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+
+    /* --- DIV 1: About card --- */
+    .about-card {
+      background-color: rgb(255, 255, 255);
+      border-radius: 18px;
+      padding: 2.4rem 3rem;
+      box-shadow: 0 4px 28px rgba(60,55,35,.14);
+      margin-bottom: 2rem;
+      border-left: 7px solid rgb(253, 222, 108);
+    }
+    .about-card h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.85rem;
+      color: rgb(60, 55, 35);
+      margin-bottom: .7rem;
+    }
+    .about-card p { color: rgb(130, 124, 90); font-size: 1.05rem; }
+
+    /* --- DIV 2: Fun facts --- */
+    .fun-facts {
+      background-color: rgb(253, 222, 108);
+      border-radius: 18px;
+      padding: 2.4rem 3rem;
+      box-shadow: 0 4px 28px rgba(60,55,35,.14);
+      margin-bottom: 2rem;
+    }
+    .fun-facts h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.85rem;
+      color: rgb(60, 55, 35);
+      margin-bottom: 1.1rem;
+    }
+    .fun-facts ol { padding-left: 1.3rem; color: rgb(60, 55, 35); font-size: 1.04rem; }
+    .fun-facts ol > li { margin-bottom: .85rem; font-weight: 600; }
+    .fun-facts ol > li > ul {
+      margin-top: .45rem;
+      padding-left: 1.2rem;
+      list-style-type: disc;
+      font-weight: 400;
+    }
+    .fun-facts ol > li > ul > li { margin-bottom: .28rem; font-size: .97rem; }
+
+    /* --- DIV 3: Gallery --- */
+    .gallery-section {
+      background-color: rgb(255, 255, 255);
+      border-radius: 18px;
+      padding: 2.4rem 3rem;
+      box-shadow: 0 4px 28px rgba(60,55,35,.14);
+      margin-bottom: 2rem;
+    }
+    .gallery-section h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.85rem;
+      color: rgb(60, 55, 35);
+      margin-bottom: 1.3rem;
+    }
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .photo-grid img {
+      width: 100%;
+      height: 215px;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 12px;
+      border: 3px solid rgb(178, 172, 136);
+      transition: transform .25s, box-shadow .25s;
+    }
+    .photo-grid img:hover { transform: scale(1.04); box-shadow: 0 8px 24px rgba(60,55,35,.18); }
+
+    /* --- DIV 4: Video --- */
+    .video-section {
+      background: linear-gradient(135deg, rgb(60,55,35) 0%, rgb(95,87,52) 100%);
+      border-radius: 18px;
+      padding: 2.4rem 3rem;
+      box-shadow: 0 4px 28px rgba(60,55,35,.18);
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .video-section h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.85rem;
+      color: rgb(253, 222, 108);
+      margin-bottom: .5rem;
+    }
+    .video-section p { color: rgb(225, 220, 190); margin-bottom: 1.4rem; font-size: 1rem; }
+    .video-wrapper {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 3px solid rgb(253, 222, 108);
+    }
+    .video-wrapper iframe { position:absolute; top:0; left:0; width:100%; height:100%; border:none; }
+
+    /* --- Divider --- */
+    .section-divider {
+      text-align: center;
+      margin: .6rem 0 2rem;
+      font-size: 1.3rem;
+      color: rgb(130, 124, 90);
+      letter-spacing: .3em;
+    }
+
+    /* --- Back to top --- */
+    .back-to-top {
+      display: inline-block;
+      background-color: rgb(60, 55, 35);
+      color: rgb(253, 222, 108);
+      padding: .6rem 1.8rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-size: .9rem;
+      letter-spacing: .07em;
+      transition: background-color .2s, color .2s;
+    }
+    .back-to-top:hover { background-color: rgb(253,222,108); color: rgb(60,55,35); }
+
+    /* --- Footer --- */
+    footer {
+      background-color: rgb(60, 55, 35);
+      color: rgb(225, 220, 190);
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: .9rem;
+    }
+    footer span { color: rgb(253, 222, 108); }
+
+    @media (max-width: 640px) {
+      .about-card, .fun-facts, .gallery-section, .video-section { padding: 1.8rem 1.4rem; }
+      .navbar nav a { margin-left: .9rem; font-size: .78rem; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ON-PAGE ANCHOR -->
+  <div id="top"></div>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <a href="resume.html" class="logo">Morgan Bushman</a>
+    <nav>
+      <a href="resume.html">Resume</a>
+      <a href="#about">About</a>
+      <a href="#facts">Favorites</a>
+      <a href="#photos">Photos</a>
+      <a href="game.html">Trivia Game</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">✦ About Me ✦</div>
+    <div class="hero-photo-frame">
+      <img src="me.jpg" alt="Morgan Bushman at Stonehenge" />
+    </div>
+    <h1>Hey, I'm <span>Morgan</span>!</h1>
+    <p class="subtitle">21 years old &nbsp;·&nbsp; BYU Pre-Business &nbsp;·&nbsp; Born August 15, 2004 &nbsp;·&nbsp; Always down for a good time ✨</p>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main class="section-wrapper">
+
+    <!-- DIV 1 — About -->
+    <div class="about-card" id="about">
+      <h2>A Little About Me</h2>
+      <p>
+        Hi there! I'm Morgan Bushman, a 21-year-old studying Pre-Business at Brigham Young University.
+        I was born on August 15th, 2004 and have been chasing adventures ever since.
+        Whether it's exploring a new country, finding a trail to hike, or just hanging out with
+        the people I love — I am truly always down for a good time. Life's too short not to enjoy every second of it!
+      </p>
+    </div>
+
+    <div class="section-divider">✦ ✦ ✦</div>
+
+    <!-- DIV 2 — Ordered list with embedded unordered lists -->
+    <div class="fun-facts" id="facts">
+      <h2>My Favorite Things</h2>
+      <ol>
+        <li>Travel &amp; Adventure
+          <ul>
+            <li>Exploring new countries and cultures</li>
+            <li>Road trips with no set plan</li>
+            <li>Finding hidden gems off the beaten path</li>
+          </ul>
+        </li>
+        <li>Being Outside
+          <ul>
+            <li>Hiking scenic trails</li>
+            <li>Picnics in the park on sunny days</li>
+            <li>Any sport or activity that gets me moving</li>
+          </ul>
+        </li>
+        <li>Friends &amp; Family
+          <ul>
+            <li>Game nights and dinner parties</li>
+            <li>Making memories with the people I love</li>
+            <li>Always being the hype person in the group</li>
+          </ul>
+        </li>
+        <li>Good Vibes Only
+          <ul>
+            <li>Trying new restaurants and foods</li>
+            <li>Spontaneous plans that turn into the best nights</li>
+            <li>Music, laughing, and living in the moment</li>
+          </ul>
+        </li>
+      </ol>
+    </div>
+
+    <div class="section-divider">✦ ✦ ✦</div>
+
+    <!-- DIV 3 — Photo gallery (images not from Bootstrap) -->
+    <div class="gallery-section" id="photos">
+      <h2>My World in Photos</h2>
+      <div class="photo-grid">
+        <img src="me.jpg"     alt="Morgan at Stonehenge, England" />
+        <img src="family.jpg" alt="Morgan with her family" />
+        <!-- Add more photos: save them in the same folder and uncomment below -->
+        <img src="me.2.jpg" alt="gangster" /> 
+        <!-- <img src="photo4.jpg" alt="Caption here" /> -->
+        <!-- <img src="photo5.jpg" alt="Caption here" /> -->
+      </div>
+    </div>
+
+    <div class="section-divider">✦ ✦ ✦</div>
+
+    <!-- DIV 4 — Embedded YouTube video
+         Replace VIDEO_ID_HERE with the ID from your YouTube URL
+         e.g. youtube.com/watch?v=ABC123  →  use ABC123
+         (only works when hosted online, not locally — expected behavior!) -->
+    <div class="video-section" id="video">
+      <h2>A Song That's Always on Repeat 🎶</h2>
+      <p>This one just gets me every time. Turn it up!</p>
+      <div class="video-wrapper">
+        <iframe
+          src="https://www.youtube.com/embed/5tXh_MfrMe0?list=RD5tXh_MfrMe0&start_radio=1&pp=ygUWbGlmZSBpcyBhIGhpZ2h3YXkgY2Fyc6AHAQ%3D%3D"
+          title="YouTube video player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+
+    <!-- On-page anchor link back to top -->
+    <div style="text-align:center; margin-top:1.5rem; display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <a href="#top" class="back-to-top">↑ Back to Top</a>
+      <a href="game.html" class="back-to-top" style="background-color:rgb(253,222,108); color:rgb(60,55,35);">Play World Wanderer Trivia</a>
+      <a href="resume.html" class="back-to-top" style="background-color:rgb(178,172,136); color:rgb(60,55,35);">View My Resume</a>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Made with <span>♥</span> by Morgan Bushman &nbsp;·&nbsp; BYU Pre-Business &nbsp;·&nbsp; Class of 2027</p>
+    <p style="margin-top:.5rem; font-size:.85rem;">
+      <a href="resume.html" style="color:rgb(253,222,108); text-decoration:none; margin:0 .6rem;">Resume</a>
+      <a href="about.html" style="color:rgb(253,222,108); text-decoration:none; margin:0 .6rem;">About Me</a>
+      <a href="game.html" style="color:rgb(253,222,108); text-decoration:none; margin:0 .6rem;">Trivia Game</a>
+    </p>
+  </footer>
+
+</body>
+</html>
