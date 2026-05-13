@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Wanderer – Travel Trivia</title>
+  <style>
+    :root {
+      --sage:       rgb(178, 172, 136);
+      --gold:       rgb(253, 222, 108);
+      --white:      rgb(255, 255, 255);
+      --dark:       rgb(60,  55,  35);
+      --sage-dark:  rgb(130, 124, 90);
+      --sage-light: rgb(225, 220, 190);
+      --gold-dark:  rgb(200, 165, 40);
+      --correct:    rgb(100, 168, 110);
+      --wrong:      rgb(210, 90, 80);
+      --shadow:     rgba(60, 55, 35, 0.14);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background-color: rgb(225, 220, 190);
+      background-image:
+        radial-gradient(circle at 10% 15%, rgba(253,222,108,.28) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(178,172,136,.45) 0%, transparent 40%);
+      min-height: 100vh;
+      color: var(--dark);
+    }
+
+    /* ── Site Nav ── */
+    .site-nav {
+      background-color: var(--dark);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.2);
+    }
+    .site-nav .brand {
+      font-family: 'Georgia', serif;
+      font-size: 1.2rem;
+      color: var(--gold);
+      text-decoration: none;
+      letter-spacing: .04em;
+      padding: .9rem 0;
+    }
+    .site-nav nav a {
+      color: var(--sage-light);
+      text-decoration: none;
+      margin-left: 1.6rem;
+      font-size: .82rem;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .site-nav nav a:hover,
+    .site-nav nav a.active { color: var(--gold); }
+
+    /* ── Page body ── */
+    .page-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1rem 4rem;
+    }
+
+    .game-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+    .game-header h1 {
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      color: var(--dark);
+      letter-spacing: .02em;
+      line-height: 1.1;
+    }
+    .game-header h1 span { color: var(--gold-dark); }
+    .game-header p {
+      color: var(--sage-dark);
+      font-size: 1.05rem;
+      margin-top: .5rem;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 2.2rem 2.5rem;
+      box-shadow: 0 4px 28px var(--shadow);
+      width: 100%;
+      max-width: 640px;
+    }
+
+    /* ── HUD ── */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.4rem;
+      flex-wrap: wrap;
+      gap: .6rem;
+    }
+    .hud-pill {
+      background: var(--sage-light);
+      border-radius: 50px;
+      padding: .3rem 1rem;
+      font-size: .88rem;
+      font-weight: bold;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+    }
+    .hud-pill.gold-pill { background: var(--gold); }
+
+    /* ── Progress bar ── */
+    .progress-wrap {
+      background: var(--sage-light);
+      border-radius: 50px;
+      height: 8px;
+      margin-bottom: 1.6rem;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--gold-dark);
+      border-radius: 50px;
+      transition: width .4s ease;
+    }
+
+    /* ── Question ── */
+    .question-meta {
+      font-size: .8rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--sage-dark);
+      margin-bottom: .6rem;
+    }
+    .question-text {
+      font-size: 1.25rem;
+      color: var(--dark);
+      line-height: 1.5;
+      margin-bottom: 1.6rem;
+      min-height: 60px;
+    }
+
+    /* ── Answer buttons ── */
+    .answers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .75rem;
+      margin-bottom: 1.5rem;
+    }
+    .answer-btn {
+      background: var(--sage-light);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: .85rem 1rem;
+      font-family: Georgia, serif;
+      font-size: .97rem;
+      color: var(--dark);
+      cursor: pointer;
+      text-align: left;
+      transition: background .18s, border-color .18s, transform .12s;
+      line-height: 1.4;
+    }
+    .answer-btn:hover:not(:disabled) {
+      background: var(--sage);
+      border-color: var(--sage-dark);
+      transform: translateY(-2px);
+    }
+    .answer-btn.correct {
+      background: rgb(210, 238, 215);
+      border-color: var(--correct);
+      color: rgb(40, 100, 50);
+    }
+    .answer-btn.wrong {
+      background: rgb(245, 215, 212);
+      border-color: var(--wrong);
+      color: rgb(140, 40, 30);
+    }
+    .answer-btn:disabled { cursor: default; transform: none; }
+
+    /* ── Feedback ── */
+    .feedback {
+      min-height: 28px;
+      font-size: .95rem;
+      font-style: italic;
+      color: var(--sage-dark);
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    .feedback.correct-fb { color: rgb(50, 120, 60); font-weight: bold; font-style: normal; }
+    .feedback.wrong-fb   { color: rgb(160, 50, 40); font-weight: bold; font-style: normal; }
+
+    /* ── Fun fact ── */
+    .funfact {
+      background: rgb(250, 247, 230);
+      border-left: 4px solid var(--gold);
+      border-radius: 0 10px 10px 0;
+      padding: .75rem 1rem;
+      font-size: .9rem;
+      color: var(--sage-dark);
+      margin-bottom: 1.2rem;
+      line-height: 1.5;
+      display: none;
+    }
+    .funfact.show { display: block; }
+
+    /* ── Next btn ── */
+    .next-btn {
+      display: block;
+      width: 100%;
+      background: var(--dark);
+      color: var(--gold);
+      border: none;
+      border-radius: 12px;
+      padding: .85rem 1rem;
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      letter-spacing: .05em;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .next-btn:hover { background: var(--gold); color: var(--dark); }
+    .next-btn:disabled { opacity: .4; cursor: default; }
+
+    /* ── Screens ── */
+    .screen { text-align: center; }
+    .screen h2 { font-size: 2rem; color: var(--dark); margin-bottom: .7rem; }
+    .screen h2 span { color: var(--gold-dark); }
+    .screen p { color: var(--sage-dark); font-size: 1.05rem; margin-bottom: 1.5rem; line-height: 1.6; }
+    .screen .big-score { font-size: 3.5rem; font-weight: bold; color: var(--gold-dark); margin: .5rem 0 1rem; }
+
+    .level-badge {
+      display: inline-block;
+      background: var(--gold);
+      color: var(--dark);
+      border-radius: 50px;
+      padding: .25rem 1rem;
+      font-size: .82rem;
+      font-weight: bold;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .start-btn {
+      background: var(--gold);
+      color: var(--dark);
+      border: none;
+      border-radius: 12px;
+      padding: .9rem 2.5rem;
+      font-family: Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: bold;
+      letter-spacing: .05em;
+      cursor: pointer;
+      transition: background .2s, transform .12s;
+    }
+    .start-btn:hover { background: var(--gold-dark); color: var(--white); transform: translateY(-2px); }
+
+    /* ── Footer ── */
+    .site-footer {
+      background-color: var(--dark);
+      color: var(--sage-light);
+      text-align: center;
+      padding: 1.8rem 1rem;
+      font-size: .88rem;
+      margin-top: 3rem;
+    }
+    .site-footer a { color: var(--gold); text-decoration: none; margin: 0 .6rem; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 480px) {
+      .card { padding: 1.6rem 1.2rem; }
+      .answers { grid-template-columns: 1fr; }
+      .game-header h1 { font-size: 2rem; }
+      .site-nav nav a { margin-left: .8rem; font-size: .75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Nav ── -->
+  <header class="site-nav">
+    <a href="resume.html" class="brand">Morgan Bushman</a>
+    <nav>
+      <a href="resume.html">Resume</a>
+      <a href="about.html">About Me</a>
+      <a href="game.html" class="active">Trivia Game</a>
+    </nav>
+  </header>
+
+  <div class="page-body">
+
+    <div class="game-header">
+      <h1>World <span>Wanderer</span></h1>
+      <p>A travel trivia adventure — how well do you know the world?</p>
+    </div>
+
+    <div class="card" id="card">
+
+      <!-- START -->
+      <div id="start-screen" class="screen">
+        <div class="level-badge">Travel Trivia</div>
+        <h2>Ready to <span>Explore?</span></h2>
+        <p>3 levels of 5 questions each — Easy, Medium, and Hard.<br>
+           You get 3 lives. Lose them all and it's game over.<br>
+           Score big, earn your passport stamps!</p>
+        <button class="start-btn" onclick="startGame()">Start Your Journey ✈</button>
+      </div>
+
+      <!-- GAME -->
+      <div id="game-screen" style="display:none;">
+        <div class="hud">
+          <div class="hud-pill gold-pill">Score: <span id="score-display">0</span></div>
+          <div class="hud-pill">Level <span id="level-display">1</span> / 3</div>
+          <div class="hud-pill"><span id="lives-display">❤️ ❤️ ❤️</span></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+        </div>
+        <div class="question-meta" id="q-meta">Question 1 of 5</div>
+        <div class="question-text" id="q-text">Loading…</div>
+        <div class="funfact" id="funfact"></div>
+        <div class="answers" id="answers"></div>
+        <div class="feedback" id="feedback"></div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()" disabled>Next Question →</button>
+      </div>
+
+      <!-- LEVEL CLEAR -->
+      <div id="level-screen" class="screen" style="display:none;">
+        <div class="level-badge" id="level-clear-badge">Level 1 Complete</div>
+        <h2>Passport <span>Stamped!</span></h2>
+        <div class="big-score" id="level-score">+0</div>
+        <p id="level-msg">Great exploring! Ready for a harder challenge?</p>
+        <button class="start-btn" onclick="nextLevel()">Continue →</button>
+      </div>
+
+      <!-- GAME OVER -->
+      <div id="gameover-screen" class="screen" style="display:none;">
+        <h2>Trip <span>Cut Short</span></h2>
+        <p>You ran out of lives — but every adventurer stumbles!</p>
+        <div class="big-score" id="final-score-go">0</div>
+        <p style="margin-bottom:1.5rem">Final score. Give it another go!</p>
+        <button class="start-btn" onclick="startGame()">Try Again ✈</button>
+      </div>
+
+      <!-- WIN -->
+      <div id="win-screen" class="screen" style="display:none;">
+        <div class="level-badge">World Wanderer</div>
+        <h2>You've <span>Seen It All!</span></h2>
+        <p>You completed all three levels. Incredible geography knowledge!</p>
+        <div class="big-score" id="final-score-win">0</div>
+        <p style="margin-bottom:1.5rem">Total score — you're a true world wanderer.</p>
+        <button class="start-btn" onclick="startGame()">Play Again ✈</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Footer ── -->
+  <footer class="site-footer">
+    <span>Morgan K. Bushman &nbsp;·&nbsp;</span>
+    <a href="resume.html">Resume</a>
+    <a href="about.html">About Me</a>
+    <a href="game.html">Trivia Game</a>
+  </footer>
+
+  <script>
+    const QUESTIONS = [
+      { level:1, q:"What is the capital city of France?", options:["London","Berlin","Paris","Madrid"], answer:"Paris", fact:"Paris is known as the 'City of Light' — a nickname dating back to the Enlightenment era and its early adoption of gas street lighting." },
+      { level:1, q:"Which country is home to the Great Wall?", options:["Japan","China","India","Mongolia"], answer:"China", fact:"The Great Wall stretches over 13,000 miles across China. Contrary to popular myth, it is NOT visible from space with the naked eye." },
+      { level:1, q:"On which continent is Egypt located?", options:["Asia","Europe","South America","Africa"], answer:"Africa", fact:"While Egypt is often associated with the Middle East culturally, it sits firmly in northeastern Africa and is the continent's most visited country." },
+      { level:1, q:"What ocean lies between Europe and North America?", options:["Pacific","Indian","Atlantic","Arctic"], answer:"Atlantic", fact:"The Atlantic Ocean was the first to be crossed by airplane — by Charles Lindbergh in 1927 — in a 33.5-hour solo flight." },
+      { level:1, q:"Which city is known as the 'Big Apple'?", options:["Los Angeles","Chicago","Miami","New York City"], answer:"New York City", fact:"The nickname 'Big Apple' was popularized in the 1970s as a tourism campaign slogan, though it dates back to a 1920s horse-racing column." },
+      { level:2, q:"Stonehenge is located in which English county?", options:["Devon","Wiltshire","Dorset","Somerset"], answer:"Wiltshire", fact:"Stonehenge was built in phases starting around 3000 BCE. The massive sarsen stones were transported roughly 25 miles from Marlborough Downs." },
+      { level:2, q:"What is the world's longest river?", options:["Amazon","Yangtze","Mississippi","Nile"], answer:"Nile", fact:"The Nile flows northward through 11 countries over 4,130 miles. Some researchers argue the Amazon may actually be longer — the debate continues!" },
+      { level:2, q:"Which country has the most UNESCO World Heritage Sites?", options:["USA","Italy","China","Australia"], answer:"China", fact:"China leads with over 57 UNESCO World Heritage Sites — spanning ancient temples, river gorges, and the Great Wall." },
+      { level:2, q:"Which country do the Galápagos Islands belong to?", options:["Peru","Chile","Colombia","Ecuador"], answer:"Ecuador", fact:"The Galápagos Islands sit about 600 miles off Ecuador's coast. Darwin's 1835 visit helped inspire his theory of evolution by natural selection." },
+      { level:2, q:"What is the smallest country in the world by area?", options:["Monaco","San Marino","Vatican City","Liechtenstein"], answer:"Vatican City", fact:"Vatican City covers just 0.44 square kilometers — smaller than most golf courses — yet has its own post office, radio station, and newspaper." },
+      { level:3, q:"Which city is located at the highest elevation above sea level?", options:["Cusco, Peru","La Paz, Bolivia","Lhasa, Tibet","Quito, Ecuador"], answer:"La Paz, Bolivia", fact:"La Paz sits at 11,975 feet (3,650 m) above sea level, making it the world's highest capital city. Visitors often experience altitude sickness." },
+      { level:3, q:"The Strait of Malacca connects which two bodies of water?", options:["Red Sea & Indian Ocean","South China Sea & Indian Ocean","Persian Gulf & Arabian Sea","Bay of Bengal & Java Sea"], answer:"South China Sea & Indian Ocean", fact:"The Strait of Malacca is one of the world's busiest shipping lanes — roughly 25% of global trade passes through it each year." },
+      { level:3, q:"In which country would you find the ancient city of Petra?", options:["Syria","Iraq","Saudi Arabia","Jordan"], answer:"Jordan", fact:"Petra, the 'Rose City,' was carved into sandstone cliffs by the Nabataean Kingdom around 300 BCE. It was unknown to the West until 1812." },
+      { level:3, q:"Which African country has three capital cities — administrative, legislative, and judicial?", options:["Nigeria","South Africa","Kenya","Ethiopia"], answer:"South Africa", fact:"South Africa splits capitals: Pretoria (executive), Cape Town (legislative), and Bloemfontein (judicial) each serve a different governmental role." },
+      { level:3, q:"What is the Maldives' highest natural point above sea level?", options:["8 feet","17 feet","5 feet","31 feet"], answer:"17 feet", fact:"The Maldives' highest point is just 17 feet (5.1 m) above sea level, making it extremely vulnerable to rising seas from climate change." }
+    ];
+
+    let score=0, lives=3, currentLevel=1, levelQuestions=[], currentQIndex=0, levelScore=0, answered=false;
+    const POINTS={1:10,2:20,3:30};
+    const LEVEL_LABELS={1:"Easy — Globetrotter",2:"Medium — World Explorer",3:"Hard — Seasoned Traveller"};
+    const LEVEL_MSGS={1:"Nice work! Ready to go deeper into the world?",2:"Impressive! Only the hardest questions remain.",3:"You've conquered them all — true World Wanderer!"};
+
+    function startGame(){score=0;lives=3;currentLevel=1;currentQIndex=0;levelScore=0;loadLevel(1);show("game-screen");}
+    function loadLevel(lvl){currentLevel=lvl;currentQIndex=0;levelScore=0;levelQuestions=shuffle(QUESTIONS.filter(q=>q.level===lvl));renderQuestion();}
+
+    function renderQuestion(){
+      answered=false;
+      const q=levelQuestions[currentQIndex], total=levelQuestions.length;
+      document.getElementById("score-display").textContent=score;
+      document.getElementById("level-display").textContent=currentLevel;
+      document.getElementById("lives-display").textContent=livesHTML();
+      document.getElementById("q-meta").textContent=`${LEVEL_LABELS[currentLevel]}  •  Question ${currentQIndex+1} of ${total}`;
+      document.getElementById("q-text").textContent=q.q;
+      document.getElementById("feedback").textContent="";
+      document.getElementById("feedback").className="feedback";
+      document.getElementById("funfact").className="funfact";
+      document.getElementById("next-btn").disabled=true;
+      document.getElementById("progress-bar").style.width=(currentQIndex/total*100)+"%";
+      const answersEl=document.getElementById("answers");
+      answersEl.innerHTML="";
+      shuffle([...q.options]).forEach(opt=>{
+        const btn=document.createElement("button");
+        btn.className="answer-btn"; btn.textContent=opt;
+        btn.onclick=()=>selectAnswer(opt,q);
+        answersEl.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(chosen,q){
+      if(answered)return; answered=true;
+      const isCorrect=chosen===q.answer;
+      document.querySelectorAll(".answer-btn").forEach(btn=>{
+        btn.disabled=true;
+        if(btn.textContent===q.answer) btn.classList.add("correct");
+        else if(btn.textContent===chosen&&!isCorrect) btn.classList.add("wrong");
+      });
+      const ff=document.getElementById("funfact");
+      ff.textContent="Did you know? "+q.fact; ff.className="funfact show";
+      const fb=document.getElementById("feedback");
+      if(isCorrect){const pts=POINTS[currentLevel];score+=pts;levelScore+=pts;fb.textContent=`Correct! +${pts} points`;fb.className="feedback correct-fb";}
+      else{lives--;fb.textContent=`Not quite! The answer is ${q.answer}.`;fb.className="feedback wrong-fb";document.getElementById("lives-display").textContent=livesHTML();if(lives<=0){setTimeout(gameOver,1200);return;}}
+      document.getElementById("score-display").textContent=score;
+      document.getElementById("next-btn").disabled=false;
+      const isLastQ=currentQIndex===levelQuestions.length-1;
+      document.getElementById("next-btn").textContent=isLastQ?(currentLevel===3?"See Final Score →":"Complete Level →"):"Next Question →";
+    }
+
+    function nextQuestion(){currentQIndex++;if(currentQIndex>=levelQuestions.length){showLevelClear();}else{renderQuestion();}}
+    function showLevelClear(){document.getElementById("level-clear-badge").textContent=`Level ${currentLevel} Complete`;document.getElementById("level-score").textContent=`+${levelScore} pts`;document.getElementById("level-msg").textContent=LEVEL_MSGS[currentLevel];if(currentLevel===3){showWin();}else{show("level-screen");}}
+    function nextLevel(){if(currentLevel<3){loadLevel(currentLevel+1);show("game-screen");}}
+    function gameOver(){document.getElementById("final-score-go").textContent=score+" pts";show("gameover-screen");}
+    function showWin(){document.getElementById("final-score-win").textContent=score+" pts";show("win-screen");}
+    function show(id){["start-screen","game-screen","level-screen","gameover-screen","win-screen"].forEach(s=>document.getElementById(s).style.display=s===id?"block":"none");}
+    function livesHTML(){return"❤️".repeat(Math.max(lives,0))+"🖤".repeat(Math.max(3-lives,0));}
+    function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+  </script>
+</body>
+</html>
